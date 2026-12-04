@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://munaganurishanmukhasai.github.io/</loc></url>
-  <url><loc>https://munaganurishanmukhasai.github.io/OmniConvert-Studio-Files/image-converter/</loc></url>
-  <url><loc>https://munaganurishanmukhasai.github.io/OmniConvert-Studio-Files/images-to-pdf/</loc></url>
-  <url><loc>https://munaganurishanmukhasai.github.io/OmniConvert-Studio-Files/pdf-to-images/</loc></url>
-  <url><loc>https://munaganurishanmukhasai.github.io/OmniConvert-Studio-Files/photo-enhancer/</loc></url>
-  <url><loc>https://munaganurishanmukhasai.github.io/OmniConvert-Studio-Files/resize-image-to-kb/</loc></url>
+  <url>
+    <loc>https://munaganurishanmukhasai.github.io/</loc>
+  </url>
 </urlset>
