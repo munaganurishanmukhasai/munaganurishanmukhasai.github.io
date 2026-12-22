@@ -27,8 +27,8 @@ async function main() {
           const fallback = local('What is photosynthesis?');
           if (fallback.join(' ').includes('Shanmuk') || fallback[1] === 'ig') return false;
           let asked = '';
-          window.generalAI = {ready: true, answer: async (q, context, update) => {
-            asked = q; update('Plants use sunlight.'); return 'Plants use sunlight.';
+          window.generalAI = {ready: true, ask: (q, context, bubble) => {
+            asked = q; bubble.textContent = 'Plants use sunlight.';
           }};
           await ask('What is photosynthesis?');
           return asked === 'What is photosynthesis?' &&

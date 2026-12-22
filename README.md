@@ -22,10 +22,17 @@ The page is self-contained, including the photo enhancement model. An internet c
 
 ## AI Help
 
-Website tips work without a model download. Visitors can select **Enable general AI**
-to ask questions on other topics. This downloads a WebLLM model and requires WebGPU
-and sufficient GPU memory. The model runs in the browser and can make mistakes.
-Devices without WebGPU can still use the built-in website tips.
+Ask AI runs a quantized Qwen model in a background CPU/WASM worker.
+The first question downloads approximately 800 MB of model data and can take
+several minutes. Subsequent questions reuse the loaded model. WebGPU is not required.
+The browser needs enough memory and storage. Small local models can make mistakes.
+The model is downloaded from Hugging Face and questions are processed on the device.
+
+Run `npm run test:ai` for an optional real CPU-only inference test. This also
+downloads the model. The normal browser tests use a mock and do not download it.
+
+The bundled Transformers.js 3.8.1 runtime is distributed under Apache 2.0.
+Its license is included in `vendor/transformers/LICENSE`.
 
 ## Browser tests
 

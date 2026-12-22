@@ -394,7 +394,7 @@ select:focus-visible,input[type=number]:focus-visible,textarea:focus-visible{bor
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="sp" hidden role="dialog" aria-label="Style options"><div class="sh"><b>Style</b><button id="sx" aria-label="Close">×</button></div><p class="sl">Colour</p><div id="pls"></div><p class="sl">Animation</p><div id="fxs"></div><label class="sl">Amount <span id="amv">60</span>%<input id="amt" type="range" min="10" max="100" value="60"></label><p class="sl">F1 photo</p><div><button id="f1b" class="f1btn">📷 Use my F1 photo</button><button id="f1r" class="f1btn">Remove</button><label class="ck"><input id="f1f" type="checkbox">Photo faces left</label><input id="f1i" type="file" accept="image/*" hidden><p class="n" style="margin:8px 0 0">Pick a side-view F1 car photo from your device, then choose the F1 race animation. A PNG with a transparent background looks best.</p></div></div>
 <button id="aib" aria-label="Open AI help">✨ Ask AI</button>
-<aside id="ai" hidden aria-label="AI help"><div class="ah"><b>AI Help</b><small>Ask anything about using this website</small><button id="ax" aria-label="Close">×</button></div><div id="am"></div><div id="aq"></div><div class="ai-general"><button id="ai-enable" class="btn" type="button">Enable general AI</button><small id="ai-status" role="status">For questions on any topic, enable on-device AI. This downloads several hundred MB and requires WebGPU.</small></div><div class="af"><input id="ai-in" placeholder="Type your question…" maxlength="400" aria-label="Your question"><button id="as" class="btn">Send</button></div></aside>
+<aside id="ai" hidden aria-label="AI help"><div class="ah"><b>AI Help</b><small>Ask anything about using this website</small><button id="ax" aria-label="Close">×</button></div><div id="am"></div><div id="aq"></div><div class="ai-general"><button id="ai-enable" class="btn" type="button">Load AI now</button><small id="ai-status" role="status">Ask any question to start on-device CPU AI. The first use downloads about 800 MB. Keep this tab open while it loads.</small></div><div class="af"><input id="ai-in" placeholder="Type your question…" maxlength="400" aria-label="Your question"><button id="as" class="btn">Send</button></div></aside>
 <script type="text/plain" id="pdfjs-inline">/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -1053,23 +1053,12 @@ function local(q){
  if(has(/how (to|do|can)|what can|help|start|use|tools?|features?|guide/)&&!has(/pdf/))return['This website has 5 tools. 1. Convert images (JPG, PNG, WebP, TIFF, GIF, SVG). 2. Images to PDF. 3. PDF to images. 4. Photo enhancer (2×, 4K, 8K, 16K). 5. Change file size in KB. For any tool: tap its tile, add files, choose options, press Start, then Download. Tell me what you want to do and I will give exact steps.'];
  if(has(/pdf/))return['This website has 3 tools for PDF: "Images to PDF" makes a PDF from pictures, "PDF to images" turns pages into pictures, and "Change file size (KB)" makes a PDF smaller or bigger. Which one do you need?'];
  return['I can help with website tools right now. For questions on other topics, select Enable general AI above. Try asking how to make a photo 4K.']}
-async function ask(q){q=q.trim();if(!q||ctl)return;$('#ai-in').value='';aiMsg('u',q);const b=aiMsg('a','Thinking…');
- if(window.generalAI?.ready){
-  try{const answer=await window.generalAI.answer(q,AIK+'\nCurrent tool: '+T[tool].n,text=>{b.textContent=text.replace(/\[\[\w+\]\]/g,'').trim()});
-   const tag=answer.match(/\[\[(convert|topdf|pdfimg|enhance|size)\]\]/);if(tag)openBtn(b,tag[1]);return}
-  catch(e){b.textContent='General AI could not answer. Check GPU memory or reload the page and try again.';return}
- }
- try{if(!SM&&window.claude&&claude.use)SM=await claude.use('sample')}catch(e){SM=null}
- if(SM){turns.push({role:'user',content:q});
-  try{ctl=new AbortController();$('#as').textContent='Stop';
-   const inp=turns.slice(-9).map((t,i)=>i==0?{...t,content:AIK+'\n\nThe visitor is now on the "'+T[tool].n+'" tool and has added '+files.length+' file(s).\n\nVisitor question: '+t.content}:t);
-   const r=await SM(inp,{cache:false,signal:ctl.signal,onText:({text})=>{b.textContent=text.replace(/\[\[\w+\]\]/g,'').trim()}});
-   const m=r.text.match(/\[\[(convert|topdf|pdfimg|enhance|size)\]\]/);b.textContent=r.text.replace(/\[\[\w+\]\]/g,'').trim();turns.push({role:'assistant',content:r.text});if(m)openBtn(b,m[1]);
-   ctl=null;$('#as').textContent='Send';return
-  }catch(e){turns.pop();ctl=null;$('#as').textContent='Send';if(e&&e.code=='cancelled'){b.textContent=(e.text||'').trim()||'Stopped.';return}}
- }
- const L=local(q);b.textContent=L[0];if(L[1])openBtn(b,L[1]);$('#am').scrollTop=1e9}
-aiMsg('a','Hi! I am your helper. Ask me how to convert a file, make a photo 4K, or change a file size. I will answer in simple English.');
+async function ask(q){
+ q=q.trim();if(!q)return;$('#ai-in').value='';aiMsg('u',q);const b=aiMsg('a','Thinking…');
+ if(window.generalAI){window.generalAI.ask(q,AIK+'\nCurrent tool: '+T[tool].n,b,tag=>openBtn(b,tag));return}
+ b.textContent='AI could not start. Reload the page and try again.';
+}
+aiMsg('a','Hi! Ask me a question on any topic. The first answer needs a one-time AI model download and may take a few minutes.');
 $('#aq').innerHTML=['How do I convert HEIC to JPG?','Make my photo 4K','Reduce a PDF to 100 KB','Which format is best?'].map(q=>`<button>${q}</button>`).join('');
 $$('#aq button').forEach(b=>b.onclick=()=>ask(b.textContent));
 $('#aib').onclick=()=>{const a=$('#ai');a.hidden=!a.hidden;if(!a.hidden)$('#ai-in').focus()};$('#ax').onclick=()=>{$('#ai').hidden=true};

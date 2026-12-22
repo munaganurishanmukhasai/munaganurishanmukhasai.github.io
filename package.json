@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "node tests/run.cjs",
-    "test:serve": "node tests/server.cjs"
+    "test:serve": "node tests/server.cjs",
+    "test:ai": "node tests/ai-inference.cjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"

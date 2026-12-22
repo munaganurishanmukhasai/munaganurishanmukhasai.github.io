@@ -1,50 +1,90 @@
-// Optional on-device general Q&A. Loading the model requires a user click.
+// The model runs in a CPU/WASM worker. Download only after a question or a load click.
 (() => {
   const button = document.getElementById('ai-enable');
   const status = document.getElementById('ai-status');
-  let engine = null, loading = false;
-  const model = 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC';
+  let worker, loading, ready = false, current = null, queue = Promise.resolve();
   const history = [];
-  window.generalAI = {
-    get ready() { return !!engine; },
-    async answer(question, context, onText) {
-      const messages = [
-        {role: 'system', content: context},
-        ...history.slice(-6),
-        {role: 'user', content: question}
-      ];
-      const stream = await engine.chat.completions.create({
-        messages, stream: true, temperature: 0.6, max_tokens: 350
-      });
-      let text = '';
-      for await (const chunk of stream) {
-        text += chunk.choices[0]?.delta?.content || '';
-        onText(text);
+  function reset(error) {
+    if (current) { current.reject(error); current = null; }
+    worker?.terminate();
+    worker = null;
+    ready = false;
+    loading = null;
+    button.hidden = false;
+    button.disabled = false;
+  }
+  function ensureWorker() {
+    if (worker) return;
+    worker = new Worker(new URL('./ai-worker.js', document.baseURI), {type: 'module'});
+    worker.onmessage = ({data}) => {
+      if (data.type === 'progress') {
+        status.textContent = 'Downloading AI model… ' + data.percent + '%';
+      } else if (data.type === 'text') {
+        current?.onText?.(data.text);
+      } else if (data.type === 'error') {
+        reset(Error(data.message));
+      } else if (data.type === 'ready' || data.type === 'done') {
+        const task = current;
+        current = null;
+        task?.resolve();
       }
-      if (!text.trim()) throw Error('The model returned an empty answer.');
-      history.push({role: 'user', content: question}, {role: 'assistant', content: text});
-      return text;
+    };
+    worker.onerror = () => reset(Error('The AI worker could not start.'));
+  }
+  function rpc(type, messages, onText) {
+    return new Promise((resolve, reject) => {
+      try {
+        ensureWorker();
+        current = {resolve, reject, onText};
+        worker.postMessage({type, messages});
+      } catch (error) { reset(error); reject(error); }
+    });
+  }
+  function load() {
+    if (ready) return Promise.resolve();
+    if (!loading) {
+      button.disabled = true;
+      status.textContent = 'Loading AI on your device…';
+      loading = rpc('load').then(() => {
+        ready = true;
+        status.textContent = 'AI is ready. Answers run on your device.';
+        button.hidden = true;
+      }).catch(error => {
+        reset(error);
+        button.disabled = false;
+        status.textContent = 'Could not load AI. Check your internet connection and available storage, then retry.';
+        throw error;
+      });
+    }
+    return loading;
+  }
+  button.addEventListener('click', () => { load().catch(() => {}); });
+  window.generalAI = {
+    get ready() { return ready; },
+    ask(question, context, bubble, openTool) {
+      bubble.setAttribute('aria-busy', 'true');
+      bubble.textContent = ready ? 'Thinking…' : 'Loading AI on your device…';
+      queue = queue.then(async () => {
+        try {
+          await load();
+          const messages = [
+            {role: 'system', content: context},
+            ...history.slice(-4),
+            {role: 'user', content: question}
+          ];
+          let answer = '';
+          await rpc('answer', messages, text => {
+            answer += text;
+            bubble.textContent = answer.replace(/\[\[\w+\]\]/g, '').trim() || 'Thinking…';
+          });
+          const tag = answer.match(/\[\[(convert|topdf|pdfimg|enhance|size)\]\]/);
+          bubble.textContent = answer.replace(/\[\[\w+\]\]/g, '').trim() || 'The model returned no answer. Please try again.';
+          if (tag) openTool(tag[1]);
+          if (answer.trim()) history.push({role: 'user', content: question}, {role: 'assistant', content: answer});
+        } catch (error) {
+          bubble.textContent = 'AI could not finish this answer. Check your connection and available device memory, then send your question again.';
+        } finally { bubble.setAttribute('aria-busy', 'false'); }
+      }).catch(() => {});
     }
   };
-  button.addEventListener('click', async () => {
-    if (loading || engine) return;
-    if (!navigator.gpu) {
-      status.textContent = 'General AI needs a browser and device with WebGPU. Website tips are still available.';
-      return;
-    }
-    loading = true;
-    button.disabled = true;
-    status.textContent = 'Loading the on-device AI model…';
-    try {
-      const {CreateMLCEngine} = await import('https://esm.run/@mlc-ai/web-llm@0.2.89');
-      engine = await CreateMLCEngine(model, {
-        initProgressCallback: p => { status.textContent = p.text || 'Loading AI…'; }
-      });
-      status.textContent = 'General AI is ready on this device.';
-      button.hidden = true;
-    } catch (error) {
-      status.textContent = 'Could not load general AI. Check your connection and available GPU memory, then try again.';
-      button.disabled = false;
-    } finally { loading = false; }
-  });
 })();

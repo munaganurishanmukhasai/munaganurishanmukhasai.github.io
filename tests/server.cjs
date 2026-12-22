@@ -13,6 +13,10 @@ const server = http.createServer((req, res) => {
   const allowed = new Map([
     ['/tests/browser-suite.js', ['tests/browser-suite.js', 'text/javascript']],
     ['/ai-general.js', ['ai-general.js', 'text/javascript']],
+    ['/ai-worker.js', ['ai-worker.js', 'text/javascript']],
+    ['/vendor/transformers/transformers.min.js', ['vendor/transformers/transformers.min.js', 'text/javascript']],
+    ['/vendor/transformers/ort-wasm-simd-threaded.jsep.mjs', ['vendor/transformers/ort-wasm-simd-threaded.jsep.mjs', 'text/javascript']],
+    ['/vendor/transformers/ort-wasm-simd-threaded.jsep.wasm', ['vendor/transformers/ort-wasm-simd-threaded.jsep.wasm', 'application/wasm']],
     ['/tests/fixtures/astronaut.png', ['tests/fixtures/astronaut.png', 'image/png']],
     ['/', ['index.html', 'text/html; charset=utf-8']]
   ]);
