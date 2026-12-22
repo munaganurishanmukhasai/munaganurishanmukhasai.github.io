@@ -20,6 +20,13 @@ The page is self-contained, including the photo enhancement model. An internet c
 - Resize images to a target file size
 - Convert audio to WAV, FLAC, MP3, M4A or OGG where the browser supports the encoder
 
+## AI Help
+
+Website tips work without a model download. Visitors can select **Enable general AI**
+to ask questions on other topics. This downloads a WebLLM model and requires WebGPU
+and sufficient GPU memory. The model runs in the browser and can make mistakes.
+Devices without WebGPU can still use the built-in website tips.
+
 ## Browser tests
 
 Install Node.js 22 or newer, then run `npm ci`, `npx playwright install chromium` and `npm test`.

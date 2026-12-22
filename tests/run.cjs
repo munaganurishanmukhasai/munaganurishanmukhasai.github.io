@@ -23,6 +23,20 @@ async function main() {
           console.log(profile, result.ok ? 'PASS' : 'FAIL', result.name, result.ms + 'ms', result.error || '');
           if (!result.ok) failed = true;
         }
+        const help = await page.evaluate(async () => {
+          const fallback = local('What is photosynthesis?');
+          if (fallback.join(' ').includes('Shanmuk') || fallback[1] === 'ig') return false;
+          let asked = '';
+          window.generalAI = {ready: true, answer: async (q, context, update) => {
+            asked = q; update('Plants use sunlight.'); return 'Plants use sunlight.';
+          }};
+          await ask('What is photosynthesis?');
+          return asked === 'What is photosynthesis?' &&
+            document.querySelector('#am').lastElementChild.textContent === 'Plants use sunlight.' &&
+            !document.querySelector('#ai a[href*="instagram"]');
+        });
+        console.log(profile, help ? 'PASS' : 'FAIL', 'General AI help routing');
+        if (!help) failed = true;
         for (const condition of ['low-light', 'blurred']) {
           console.log(profile, 'photo benchmark', await page.evaluate(c => window.benchmarkPhoto(c), condition));
         }
