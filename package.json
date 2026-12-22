@@ -1,0 +1,11 @@
+{
+  "name": "omniconvert-studio",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "test:serve": "node tests/server.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

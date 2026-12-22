@@ -18,6 +18,18 @@ The page is self-contained, including the photo enhancement model. An internet c
 - Export PDF pages as images
 - Enlarge and enhance photos
 - Resize images to a target file size
+- Convert audio to WAV, FLAC, MP3, M4A or OGG where the browser supports the encoder
+
+## Browser tests
+
+Install Node.js 22 or newer, then run `npm ci`, `npx playwright install chromium` and `npm test`.
+The suite generates local image, PDF and audio fixtures and checks each tool in Chromium.
+It also runs a mobile viewport with 4× CPU throttling and records low-light and blurred portrait processing times.
+These profiles are simulations. Actual phone and laptop performance depends on the browser, GPU, memory and power settings.
+GitHub Actions runs the suite on pull requests and pushes to the configured branches.
+
+To run the test page locally, use `npm run test:serve` and open `http://127.0.0.1:4173/test?run=1`.
+The test portrait is a NASA photograph of Eileen Collins from the [scikit-image sample dataset](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut).
 
 ## Privacy
 
